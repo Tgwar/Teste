@@ -140,6 +140,10 @@
       font-size: 11px;
       color: var(--text-light);
       font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     /* Barra de Contexto da Prova Ativa */
@@ -164,13 +168,14 @@
       align-items: center;
       gap: 8px;
       flex: 1;
-      min-width: 220px;
+      min-width: 200px;
       max-width: 520px;
     }
 
     .exam-select {
       flex: 1;
       min-width: 0;
+      max-width: 100%;
       padding: 7px 10px;
       border: 1px solid var(--border-strong);
       border-radius: 9px;
@@ -363,6 +368,13 @@
 
     .btn-emerald-soft { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
     .btn-emerald-soft:hover { background: #d1fae5; }
+
+    /* Grade responsiva para Salvar e Próximo Cartão + Apenas Salvar */
+    .save-btn-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
 
     /* ================= BADGES ================= */
     .badge {
@@ -834,9 +846,13 @@
       border-radius: 9px;
       border: 1.5px solid var(--border);
       text-align: center;
-      transition: transform 0.1s;
+      transition: transform 0.1s, box-shadow 0.1s;
     }
     .q-pill:hover { transform: translateY(-1px); }
+    .q-pill.is-editing {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      transform: scale(1.04);
+    }
     .q-pill .q-n { font-size: 10px; font-weight: 700; opacity: 0.78; }
     .q-pill .q-a { font-size: 13px; font-weight: 800; }
     .q-pill.acerto { background: var(--success-soft); border-color: #6ee7b7; color: #065f46; }
@@ -846,7 +862,47 @@
     .q-pill.anulada { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; }
     .q-pill.sem-gabarito { background: #fff; border-color: var(--border); color: var(--text-light); }
 
-    /* ================= ABA 4: RESULTADOS ================= */
+    /* ================= ABA 4: RESULTADOS & FILTRO POR DISCIPLINA ================= */
+    .res-filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .subject-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sub-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    .sub-filter-pill:hover { border-color: #a5b4fc; color: var(--text); }
+    .sub-filter-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .sub-filter-pill.active .subject-dot {
+      box-shadow: 0 0 0 1.5px #fff;
+    }
+
     .progress-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .prog-row { display: flex; flex-direction: column; gap: 4px; }
     .prog-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; gap: 8px; }
@@ -899,6 +955,22 @@
     .bar-lbl { font-size: 10px; font-weight: 800; color: var(--text); }
     .bar-key { font-size: 9px; font-weight: 800; color: var(--primary); }
 
+    /* ================= MODAL DE EDIÇÃO DE RESULTADO ================= */
+    .edit-q-bar {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .edit-q-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     /* ================= ALERTAS, MODAL & TOAST ================= */
     .alert-box {
       padding: 12px 14px;
@@ -924,9 +996,9 @@
     .modal-card {
       background: var(--surface);
       border-radius: var(--radius-lg);
-      max-width: 520px;
+      max-width: 560px;
       width: 100%;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
       padding: 18px;
       box-shadow: var(--shadow-lg);
@@ -954,41 +1026,6 @@
       max-width: calc(100vw - 32px);
     }
     .toast.show { opacity: 1; transform: translateY(0); }
-
-    /* ================= BREAKPOINTS RESPONSIVOS ================= */
-    @media (min-width: 480px) {
-      .opt-bubble { width: 37px; height: 37px; }
-      .key-opts { gap: 6px; }
-      .key-row { padding: 8px 14px; }
-    }
-
-    @media (min-width: 640px) {
-      .form-grid { grid-template-columns: 1.4fr 1fr; }
-      .templates-grid { grid-template-columns: repeat(2, 1fr); }
-      .exam-item { flex-direction: row; align-items: center; justify-content: space-between; }
-      .scanner-actions { grid-template-columns: repeat(3, 1fr); }
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
-      .review-grid { grid-template-columns: repeat(10, 1fr); }
-      .slider-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (min-width: 780px) {
-      .key-rows-grid { grid-template-columns: repeat(2, 1fr); }
-      .key-row:nth-child(odd) { border-right: 1px solid var(--border); }
-    }
-
-    @media (min-width: 920px) {
-      body { padding-bottom: 24px; }
-      .desktop-nav { display: inline-flex; }
-      .mobile-nav { display: none; }
-      .scanner-layout {
-        display: grid;
-        grid-template-columns: 1.3fr 1fr;
-        gap: 16px;
-        align-items: start;
-      }
-      .slider-grid { grid-template-columns: repeat(3, 1fr); }
-    }
 
     /* ================= CAPTURA DE GABARITO OFICIAL POR FOTO ================= */
     .key-photo-strip {
@@ -1019,61 +1056,46 @@
     .q-pill.key-warn { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
     .q-pill.key-empty { background: #fff; border-color: var(--border); color: var(--text-light); }
 
-    /* ================= IMPRESSÃO / SALVAR PDF ================= */
-    @media print {
-      @page { margin: 12mm; }
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      body {
-        background: #ffffff !important;
-        padding-bottom: 0 !important;
-        font-size: 12px;
-      }
-      .app-header,
-      .mobile-nav,
-      .no-print,
-      #app-modal,
-      #toast,
-      #tab-provas,
-      #tab-gabarito,
-      #tab-scanner {
-        display: none !important;
-      }
-      #tab-resultados {
-        display: flex !important;
-      }
-      .main-wrap {
-        max-width: 100% !important;
-        padding: 0 !important;
-      }
-      .card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-      .kpi-grid {
-        grid-template-columns: repeat(4, 1fr) !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-      .kpi-card,
-      .prog-row,
-      .chart-group {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-      .col-actions {
-        display: none !important;
-      }
-      table.data-table thead {
-        display: table-header-group;
-      }
-      table.data-table tr {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
+    /* ================= BREAKPOINTS RESPONSIVOS ================= */
+    @media (max-width: 420px) {
+      .btn { white-space: normal; text-align: center; }
     }
+
+    @media (min-width: 480px) {
+      .opt-bubble { width: 37px; height: 37px; }
+      .key-opts { gap: 6px; }
+      .key-row { padding: 8px 14px; }
+      .save-btn-group { grid-template-columns: 1.4fr 1fr; }
+    }
+
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 1.4fr 1fr; }
+      .templates-grid { grid-template-columns: repeat(2, 1fr); }
+      .exam-item { flex-direction: row; align-items: center; justify-content: space-between; }
+      .scanner-actions { grid-template-columns: repeat(3, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .review-grid { grid-template-columns: repeat(10, 1fr); }
+      .slider-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 780px) {
+      .key-rows-grid { grid-template-columns: repeat(2, 1fr); }
+      .key-row:nth-child(odd) { border-right: 1px solid var(--border); }
+    }
+
+    @media (min-width: 920px) {
+      body { padding-bottom: 24px; }
+      .desktop-nav { display: inline-flex; }
+      .mobile-nav { display: none; }
+      .scanner-layout {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .slider-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
   </style>
 </head>
 <body>
@@ -1090,7 +1112,7 @@
         </div>
         <div>
           <div class="brand-title">Leitor OMR Oficial — Multi-Áreas</div>
-          <div class="brand-sub">EF (A–D) &amp; EM (A–E) • 8 Modelos • 100% Offline</div>
+          <div class="brand-sub">EF (A–D) &amp; EM (A–E) • 8 Modelos Oficiais</div>
         </div>
       </div>
 
@@ -1398,7 +1420,7 @@
 
           <!-- Coluna Direita: Nota, Disciplinas, Salvar e Revisão Manual -->
           <div class="card stack">
-            <!-- Painel Modo Aluno (100% original) -->
+            <!-- Painel Modo Aluno -->
             <div id="student-audit-panel" class="stack">
               <div class="kpi-grid">
                 <div class="kpi-card indigo">
@@ -1430,10 +1452,16 @@
                   <label for="scan-student-name">Nome ou Matrícula do Estudante</label>
                   <input type="text" id="scan-student-name" class="input" placeholder="Ex: Ana Paula Silva — Nº 08">
                 </div>
-                <button type="button" class="btn btn-success btn-lg" onclick="saveStudentResult()">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                  Salvar Resultado
-                </button>
+                <div class="save-btn-group">
+                  <button type="button" class="btn btn-success btn-lg" onclick="saveStudentResult(true)">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                    Salvar e Próximo Cartão
+                  </button>
+                  <button type="button" class="btn btn-emerald-soft btn-lg" onclick="saveStudentResult(false)">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                    Apenas Salvar
+                  </button>
+                </div>
               </div>
 
               <div style="padding-top:10px;border-top:1px solid var(--border);">
@@ -1492,15 +1520,21 @@
       </div>
     </section>
 
-    <!-- ==================== ABA 4: RESULTADOS & EXPORTAÇÃO CSV ==================== -->
+    <!-- ==================== ABA 4: RESULTADOS, FILTRO & CSV ==================== -->
     <section id="tab-resultados" class="stack hidden">
+      <!-- Barra de Filtro por Disciplina (exibida em provas multi-áreas) -->
+      <div id="res-subject-filter-card" class="res-filter-card hidden">
+        <div style="font-size:12px;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Filtrar por Disciplina:</div>
+        <div id="res-subject-filter-pills" class="subject-filter-pills"></div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Alunos Corrigidos</div>
           <div class="kpi-value" id="res-total">0</div>
         </div>
         <div class="kpi-card indigo">
-          <div class="kpi-label">Média Geral</div>
+          <div class="kpi-label" id="res-avg-label">Média Geral</div>
           <div class="kpi-value" id="res-avg-grade">0.0</div>
           <div class="kpi-sub" id="res-avg-pct">0%</div>
         </div>
@@ -1517,7 +1551,7 @@
       <!-- Desempenho por Disciplina -->
       <div class="card">
         <h3 class="card-title">Desempenho Médio por Disciplina</h3>
-        <p class="card-sub">Percentual médio de acertos da turma respeitando as faixas atualizadas deste modelo.</p>
+        <p class="card-sub" id="res-subjects-sub">Percentual médio de acertos da turma respeitando as faixas atualizadas deste modelo.</p>
         <div id="res-subjects-bars" class="progress-list"></div>
       </div>
 
@@ -1528,7 +1562,7 @@
             <h3 class="card-title">Alunos Corrigidos</h3>
             <p class="card-sub" id="res-exam-subtitle">Resultados da prova ativa</p>
           </div>
-          <div class="row-gap no-print">
+          <div class="row-gap">
             <select id="res-sort-select" class="select" style="width:auto;padding:7px 10px;font-size:12px;font-weight:700;" onchange="setResultsSort(this.value)" aria-label="Ordenar alunos corrigidos">
               <option value="alpha">Ordem Alfabética (A–Z)</option>
               <option value="alpha_desc">Ordem Alfabética (Z–A)</option>
@@ -1553,7 +1587,7 @@
                 <th>Aluno</th>
                 <th>Nota / Acertos</th>
                 <th>Por Disciplina</th>
-                <th class="col-actions" style="text-align:right;">Ações</th>
+                <th style="text-align:right;">Ações</th>
               </tr>
             </thead>
             <tbody id="res-tbody"></tbody>
@@ -1817,7 +1851,7 @@
       }
     };
 
-    // Compatibilidade retroativa total com chaves de versões anteriores do localStorage e backups JSON
+    // Compatibilidade retroativa com chaves de versões anteriores do localStorage e backups JSON
     const LEGACY_TPL_MAP = {
       cie_ef: 'cn_ef',
       nat_em: 'cn_em',
@@ -1850,6 +1884,14 @@
     let uiStageFilter = 'ALL';
     let uiSelectedTemplateId = 'mat_ef';
     let currentTab = 'provas';
+    let resultsSubjectFilter = 'ALL';
+
+    // Estado volátil de edição de resultado já salvo
+    let editResultDraft = {
+      resId: null,
+      answers: [],
+      selectedQ: 1
+    };
 
     // Estado volátil do Scanner
     const srcCanvas = document.createElement('canvas');
@@ -1863,6 +1905,7 @@
     let activeDrag = null;
     let cameraStream = null;
     let cameraFacing = 'environment';
+    let cameraRequestId = 0;
 
     function resolveTemplateId(id) {
       if (CARD_TEMPLATES[id]) return id;
@@ -2012,6 +2055,18 @@
       renderAll();
       switchTab('provas');
     });
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
 
     function renderAll() {
       renderHeader();
@@ -2179,6 +2234,7 @@
       exam.answerKey = nextKey;
       exam.results = [];
       appState.activeExamId = exam.id;
+      resultsSubjectFilter = 'ALL';
 
       saveAppState();
       clearScannerWorkspace();
@@ -2358,6 +2414,7 @@
       const exam = createExamObject(tpl.id, name, turma);
       appState.exams.unshift(exam);
       appState.activeExamId = exam.id;
+      resultsSubjectFilter = 'ALL';
       saveAppState();
 
       nameInput.value = '';
@@ -2371,6 +2428,7 @@
     function selectExam(examId) {
       if (appState.activeExamId !== examId) {
         appState.activeExamId = examId;
+        resultsSubjectFilter = 'ALL';
         saveAppState();
         clearScannerWorkspace();
         renderAll();
@@ -2391,6 +2449,7 @@
       };
       appState.exams.unshift(copy);
       appState.activeExamId = copy.id;
+      resultsSubjectFilter = 'ALL';
       saveAppState();
       clearScannerWorkspace();
       renderAll();
@@ -2416,6 +2475,7 @@
       appState.exams = appState.exams.filter(e => e.id !== examId);
       if (appState.activeExamId === examId) {
         appState.activeExamId = appState.exams[0].id;
+        resultsSubjectFilter = 'ALL';
         clearScannerWorkspace();
       }
       saveAppState();
@@ -2427,19 +2487,15 @@
     function exportBackupJSON() {
       const payload = {
         app: 'Leitor OMR Oficial — Multi-Áreas (EF & EM)',
-        version: 4,
+        version: 5,
         exportedAt: new Date().toISOString(),
         data: appState
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup_omr_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      downloadTextFile(
+        `backup_omr_${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(payload, null, 2),
+        'application/json'
+      );
       showToast('Backup JSON exportado!');
     }
 
@@ -2466,6 +2522,7 @@
             : appState.exams[0].id;
           appState.calibrations = normalizeCalibrations(data.calibrations);
           appState.resultsSort = SORT_LABELS[data.resultsSort] ? data.resultsSort : 'alpha';
+          resultsSubjectFilter = 'ALL';
           saveAppState();
           clearScannerWorkspace();
           renderAll();
@@ -2659,6 +2716,7 @@
       }
     }
 
+    // Carregamento otimizado de imagem via URL.createObjectURL (baixo uso de RAM no celular)
     function loadImageFileToCanvas(file) {
       const objUrl = URL.createObjectURL(file);
       const img = new Image();
@@ -2791,6 +2849,7 @@
 
       try {
         closeCamera();
+        const reqId = ++cameraRequestId;
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: cameraFacing },
@@ -2799,6 +2858,10 @@
           },
           audio: false
         });
+        if (reqId !== cameraRequestId || currentTab !== 'scanner') {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
         cameraStream = stream;
         const video = document.getElementById('camera-video');
         video.srcObject = stream;
@@ -2806,16 +2869,20 @@
         document.getElementById('camera-panel').classList.remove('hidden');
         await video.play().catch(() => {});
       } catch (err) {
+        if (currentTab !== 'scanner') return;
         alertMsg.textContent = `Erro ao abrir a câmera (${err.name}). Verifique a permissão no navegador ou use "Usar Câmera Nativa" / "Carregar Foto".`;
         alertBox.classList.remove('hidden');
       }
     }
 
     function closeCamera() {
+      cameraRequestId++;
       if (cameraStream) {
         cameraStream.getTracks().forEach(t => t.stop());
         cameraStream = null;
       }
+      const video = document.getElementById('camera-video');
+      if (video) video.srcObject = null;
       document.getElementById('camera-panel').classList.add('hidden');
     }
 
@@ -2858,7 +2925,6 @@
       return cal.colStartX + (cIdx + 0.5) * step;
     }
 
-    // Quebra nomes compostos em 2 linhas para os colchetes laterais do cartão simulado
     function splitSubjectLabel(name) {
       const parts = name.split(' ');
       if (parts.length <= 1 || name.length <= 11) return [name];
@@ -2886,17 +2952,14 @@
       tmp.height = H;
       const ctx = tmp.getContext('2d');
 
-      // Mesa neutra contrastando com a folha branca
       ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(0, 0, W, H);
 
-      // Leve inclinação para testar homografia
       ctx.save();
       ctx.translate(W / 2, H / 2);
       ctx.rotate(-0.017);
       ctx.translate(-W / 2, -H / 2);
 
-      // Folha branca com sombra
       ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
       ctx.shadowBlur = 24;
       ctx.shadowOffsetX = 6;
@@ -2905,7 +2968,6 @@
       ctx.fillRect(42, 24, W - 84, H - 48);
       ctx.shadowColor = 'transparent';
 
-      // Cabeçalho oficial + subtítulo exato das disciplinas
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
       ctx.font = 'bold 26px sans-serif';
@@ -2921,7 +2983,6 @@
       ctx.font = '600 21px sans-serif';
       ctx.fillText(isKeyMode ? 'GABARITO OFICIAL — CARTÃO-RESPOSTA' : 'CARTÃO-RESPOSTA', W / 2, 140);
 
-      // Marcações realistas: no modo gabarito oficial marca todas válidas; no modo aluno inclui erros, branco e dupla
       const opts = tpl.options;
       const total = tpl.totalQuestions;
       const err1 = Math.min(4, total);
@@ -2954,18 +3015,15 @@
         const numOpts = opts.length;
         const colStepPx = ((cal.colEndX - cal.colStartX) * tw) / numOpts;
 
-        // Cabeçalho cinza
         ctx.fillStyle = '#c4c7cc';
         ctx.fillRect(tx, ty, tw, hdrH);
 
-        // Linhas zebradas fiéis à gráfica (1ª linha branca, 2ª cinza alternadas em cada tabela)
         for (let r = 0; r < rows; r++) {
           const ry = ty + hdrH + r * rowH;
           ctx.fillStyle = (r % 2 === 1) ? '#c4c7cc' : '#ffffff';
           ctx.fillRect(tx, ry, tw, rowH);
         }
 
-        // Linhas horizontais
         ctx.strokeStyle = '#111827';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -2978,7 +3036,6 @@
         }
         ctx.stroke();
 
-        // Divisória Estudante | Professor e colunas A..D(E)
         const estEndX = tx + tw * cal.colEndX;
         ctx.beginPath();
         ctx.moveTo(estEndX, ty);
@@ -2990,11 +3047,9 @@
         }
         ctx.stroke();
 
-        // Borda externa forte
         ctx.lineWidth = 3.5;
         ctx.strokeRect(tx, ty, tw, th);
 
-        // Textos do cabeçalho
         ctx.fillStyle = '#0f172a';
         ctx.font = `italic 600 ${Math.round(Math.min(22, hdrH * 0.48))}px sans-serif`;
         ctx.textAlign = 'center';
@@ -3002,7 +3057,6 @@
         ctx.fillText('Estudante', tx + (tw * cal.colEndX) / 2, ty + hdrH * 0.52);
         ctx.fillText('Professor', estEndX + (tw * (1 - cal.colEndX)) / 2, ty + hdrH * 0.52);
 
-        // Questões e bolinhas (dinâmicas para A-D ou A-E)
         const rad = Math.min(colStepPx, rowH) * cal.bubbleRadiusRatio;
         for (let r = 0; r < rows; r++) {
           const qNum = startQ + r;
@@ -3036,7 +3090,6 @@
         }
       };
 
-      // Colchete lateral automático (divide disciplinas que cruzam colunas à esquerda e à direita)
       const drawBracket = (side, tx, ty, tw, th, startQ, rows, sub) => {
         const s0 = Math.max(sub.start, startQ);
         const s1 = Math.min(sub.end, startQ + rows - 1);
@@ -3103,7 +3156,6 @@
         });
       }
 
-      // Gradiente leve de iluminação
       const grad = ctx.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, 'rgba(255,255,255,0.03)');
       grad.addColorStop(1, 'rgba(15,23,42,0.12)');
@@ -3403,7 +3455,6 @@
       return cnt > 0 ? sum / cnt : 255;
     }
 
-    // Amostragem na coluna "Professor" da mesma linha (referência de iluminação/zebrado)
     function sampleProfessorRef(srcData, srcW, srcH, h, profRefX, cv, rowFrac) {
       let sum = 0, cnt = 0;
       const du = 0.055;
@@ -3475,7 +3526,6 @@
             lums.push(sampleEllipseLum(srcData, srcW, srcH, h, cu, cv, innerRx, innerRy, 5));
           }
 
-          // Neutralização do fundo zebrado e das letras impressas
           const sorted = [...lums].sort((a, b) => a - b);
           const nBright = numOpts >= 5 ? 3 : 2;
           let brightSum = 0;
@@ -3533,7 +3583,6 @@
       renderScannerAuditPanel();
     }
 
-    // Desenha a foto + auditoria visual + pinos + lupa 3x
     function drawScannerCanvas() {
       const canvas = document.getElementById('scanner-canvas');
       if (canvas.width !== srcCanvas.width || canvas.height !== srcCanvas.height) {
@@ -3801,7 +3850,7 @@
     }
 
     // =========================================================================
-    // 10. CÁLCULO DE NOTA (0–10), REVISÃO MANUAL & SALVAMENTO
+    // 10. CÁLCULO DE NOTA (0–10), REVISÃO MANUAL & SALVAR E PRÓXIMO CARTÃO
     // =========================================================================
     function computeEvaluation(answers, answerKey, tpl) {
       let validCount = 0;
@@ -3830,15 +3879,47 @@
         return {
           name: sub.name,
           color: sub.color,
+          start: sub.start,
+          end: sub.end,
           hits: sHits,
           valid: sValid,
-          pct: sValid > 0 ? Math.round((sHits / sValid) * 100) : null
+          pct: sValid > 0 ? Math.round((sHits / sValid) * 100) : null,
+          grade: sValid > 0 ? Number(((sHits / sValid) * 10).toFixed(2)) : 0
         };
       });
 
       const pct = validCount > 0 ? Math.round((hits / validCount) * 100) : 0;
       const grade = validCount > 0 ? Number(((hits / validCount) * 10).toFixed(2)) : 0;
       return { hits, validCount, pct, grade, errors, blanks, doubles, subjects };
+    }
+
+    function getFilteredMetric(ev, subjectFilter) {
+      if (!subjectFilter || subjectFilter === 'ALL') {
+        return {
+          hits: ev.hits,
+          validCount: ev.validCount,
+          pct: ev.pct,
+          grade: ev.grade,
+          subjects: ev.subjects
+        };
+      }
+      const sub = ev.subjects.find(s => s.name === subjectFilter);
+      if (!sub) {
+        return {
+          hits: ev.hits,
+          validCount: ev.validCount,
+          pct: ev.pct,
+          grade: ev.grade,
+          subjects: ev.subjects
+        };
+      }
+      return {
+        hits: sub.hits,
+        validCount: sub.valid,
+        pct: sub.pct !== null ? sub.pct : 0,
+        grade: sub.grade,
+        subjects: [sub]
+      };
     }
 
     function renderScannerAuditPanel() {
@@ -3900,7 +3981,7 @@
       const answers = currentReadings.map(r => r.finalAns);
       const ev = computeEvaluation(answers, exam.answerKey, tpl);
 
-      document.getElementById('scan-grade').textContent = ev.grade.toFixed(1);
+      document.getElementById('scan-grade').textContent = ev.validCount > 0 ? ev.grade.toFixed(1) : '—';
       document.getElementById('scan-pct').textContent = ev.validCount > 0 ? `${ev.pct}%` : 'Sem gabarito';
       document.getElementById('scan-hits').textContent = `${ev.hits}/${ev.validCount}`;
       document.getElementById('scan-errors').textContent = ev.errors;
@@ -3996,7 +4077,7 @@
       }
     }
 
-    function saveStudentResult(force = false) {
+    function saveStudentResult(openNextCard = false, force = false) {
       if (currentReadings.length === 0) return;
 
       if (currentCardSaved && !force) {
@@ -4004,7 +4085,7 @@
           'Cartão já salvo',
           '<p style="font-size:13px;color:var(--text-muted);">Este cartão-resposta já foi salvo na lista de resultados. Deseja realmente salvar uma nova cópia?</p>',
           `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Cancelar</button>
-           <button type="button" class="btn btn-sm btn-primary" onclick="closeModal(); saveStudentResult(true)">Salvar Nova Cópia</button>`
+           <button type="button" class="btn btn-sm btn-primary" onclick="closeModal(); saveStudentResult(${Boolean(openNextCard)}, true)">Salvar Nova Cópia</button>`
         );
         return;
       }
@@ -4026,14 +4107,32 @@
       saveAppState();
       currentCardSaved = true;
       nameInput.value = '';
+
+      // Feedback tátil discreto no celular
+      if (navigator.vibrate) {
+        try { navigator.vibrate(40); } catch (_) {}
+      }
+
       renderHeader();
       renderProvasTab();
       renderResultsTab();
-      showToast(`Resultado de "${student}" salvo — Nota ${ev.grade.toFixed(1)} (${ev.hits}/${ev.validCount})!`);
+
+      const scoreSummary = ev.validCount > 0
+        ? `Nota ${ev.grade.toFixed(1)} (${ev.hits}/${ev.validCount})`
+        : 'Sem gabarito';
+
+      if (openNextCard) {
+        clearScannerWorkspace();
+        showToast(`"${student}" salvo — ${scoreSummary}. Abrindo próximo cartão...`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        openCamera();
+      } else {
+        showToast(`Resultado de "${student}" salvo — ${scoreSummary}!`);
+      }
     }
 
     // =========================================================================
-    // 11. ABA 4: RESULTADOS, MAPA POR QUESTÃO & EXPORTAÇÃO CSV (EXCEL BR)
+    // 11. ABA 4: RESULTADOS, FILTRO POR DISCIPLINA, EDIÇÃO & CSV
     // =========================================================================
     const SORT_LABELS = {
       alpha: 'Ordem Alfabética (A–Z)',
@@ -4043,6 +4142,16 @@
       grade_asc: 'Menor Nota'
     };
 
+    function setResultsSubjectFilter(subjectName) {
+      const tpl = getActiveTemplate();
+      if (subjectName !== 'ALL' && !tpl.subjects.some(s => s.name === subjectName)) {
+        resultsSubjectFilter = 'ALL';
+      } else {
+        resultsSubjectFilter = subjectName;
+      }
+      renderResultsTab();
+    }
+
     function setResultsSort(sortMode) {
       appState.resultsSort = SORT_LABELS[sortMode] ? sortMode : 'alpha';
       saveAppState();
@@ -4050,13 +4159,13 @@
       showToast(`Lista ordenada por: ${SORT_LABELS[appState.resultsSort]}`);
     }
 
-    function getSortedEvaluatedResults(exam, tpl) {
+    function getSortedEvaluatedResults(exam, tpl, subjectFilter) {
       const sortMode = appState.resultsSort || 'alpha';
-      const evaluated = exam.results.map((r, origIdx) => ({
-        raw: r,
-        ev: computeEvaluation(r.answers, exam.answerKey, tpl),
-        origIdx
-      }));
+      const evaluated = exam.results.map((r, origIdx) => {
+        const ev = computeEvaluation(r.answers, exam.answerKey, tpl);
+        const active = getFilteredMetric(ev, subjectFilter);
+        return { raw: r, ev, active, origIdx };
+      });
 
       const compareName = (a, b) =>
         String(a.raw.student || '').trim().localeCompare(
@@ -4070,13 +4179,13 @@
         if (sortMode === 'alpha_desc') return compareName(b, a);
         if (sortMode === 'recent') return a.origIdx - b.origIdx;
         if (sortMode === 'grade_desc') {
-          if (b.ev.grade !== a.ev.grade) return b.ev.grade - a.ev.grade;
-          if (b.ev.hits !== a.ev.hits) return b.ev.hits - a.ev.hits;
+          if (b.active.grade !== a.active.grade) return b.active.grade - a.active.grade;
+          if (b.active.hits !== a.active.hits) return b.active.hits - a.active.hits;
           return compareName(a, b);
         }
         if (sortMode === 'grade_asc') {
-          if (a.ev.grade !== b.ev.grade) return a.ev.grade - b.ev.grade;
-          if (a.ev.hits !== b.ev.hits) return a.ev.hits - b.ev.hits;
+          if (a.active.grade !== b.active.grade) return a.active.grade - b.active.grade;
+          if (a.active.hits !== b.active.hits) return a.active.hits - b.active.hits;
           return compareName(a, b);
         }
         return compareName(a, b);
@@ -4085,24 +4194,73 @@
       return evaluated;
     }
 
+    function renderResultsSubjectFilter(tpl) {
+      const card = document.getElementById('res-subject-filter-card');
+      const pillsWrap = document.getElementById('res-subject-filter-pills');
+
+      if (tpl.subjects.length <= 1) {
+        resultsSubjectFilter = 'ALL';
+        card.classList.add('hidden');
+        return;
+      }
+
+      if (resultsSubjectFilter !== 'ALL' && !tpl.subjects.some(s => s.name === resultsSubjectFilter)) {
+        resultsSubjectFilter = 'ALL';
+      }
+
+      card.classList.remove('hidden');
+      pillsWrap.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'sub-filter-pill' + (resultsSubjectFilter === 'ALL' ? ' active' : '');
+      allBtn.textContent = 'Todas as Disciplinas';
+      allBtn.onclick = () => setResultsSubjectFilter('ALL');
+      pillsWrap.appendChild(allBtn);
+
+      tpl.subjects.forEach(sub => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sub-filter-pill' + (resultsSubjectFilter === sub.name ? ' active' : '');
+        btn.innerHTML = `<span class="subject-dot" style="background:${sub.color};"></span>${escapeHTML(sub.name)}`;
+        btn.onclick = () => setResultsSubjectFilter(sub.name);
+        pillsWrap.appendChild(btn);
+      });
+    }
+
     function renderResultsTab() {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
       const results = exam.results;
 
+      renderResultsSubjectFilter(tpl);
+
+      const activeFilter = resultsSubjectFilter;
+      const visibleSubjects = activeFilter === 'ALL'
+        ? tpl.subjects
+        : tpl.subjects.filter(s => s.name === activeFilter);
+
       const sortSelect = document.getElementById('res-sort-select');
       if (sortSelect) sortSelect.value = appState.resultsSort || 'alpha';
 
       document.getElementById('res-exam-subtitle').textContent =
-        `${exam.name}${exam.turma ? ' • ' + exam.turma : ''} • ${tpl.shortName} (${tpl.stage} • ${getOptionsLabel(tpl)})`;
+        `${exam.name}${exam.turma ? ' • ' + exam.turma : ''} • ${tpl.shortName} (${tpl.stage} • ${getOptionsLabel(tpl)})${activeFilter !== 'ALL' ? ' • Filtro: ' + activeFilter : ''}`;
 
-      const evaluated = getSortedEvaluatedResults(exam, tpl);
+      document.getElementById('res-avg-label').textContent =
+        activeFilter === 'ALL' ? 'Média Geral' : `Média — ${activeFilter}`;
+
+      document.getElementById('res-subjects-sub').textContent =
+        activeFilter === 'ALL'
+          ? 'Percentual médio de acertos da turma respeitando as faixas atualizadas deste modelo.'
+          : `Exibindo exclusivamente o desempenho médio de ${activeFilter}.`;
+
+      const evaluated = getSortedEvaluatedResults(exam, tpl, activeFilter);
 
       document.getElementById('res-total').textContent = results.length;
-      const evaluatedWithValid = evaluated.filter(e => e.ev.validCount > 0);
+      const evaluatedWithValid = evaluated.filter(e => e.active.validCount > 0);
       if (evaluatedWithValid.length > 0) {
-        const grades = evaluatedWithValid.map(e => e.ev.grade);
-        const pcts = evaluatedWithValid.map(e => e.ev.pct);
+        const grades = evaluatedWithValid.map(e => e.active.grade);
+        const pcts = evaluatedWithValid.map(e => e.active.pct);
         const avgGrade = grades.reduce((a, b) => a + b, 0) / grades.length;
         const avgPct = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
         document.getElementById('res-avg-grade').textContent = avgGrade.toFixed(1);
@@ -4122,10 +4280,11 @@
       }
 
       // Desempenho médio por disciplina
-      document.getElementById('res-subjects-bars').innerHTML = tpl.subjects.map((sub, sIdx) => {
+      document.getElementById('res-subjects-bars').innerHTML = visibleSubjects.map(sub => {
+        const sIdx = tpl.subjects.findIndex(s => s.name === sub.name);
         let avgPct = 0;
         let hasValid = false;
-        if (evaluated.length > 0) {
+        if (evaluated.length > 0 && sIdx >= 0) {
           const withValid = evaluated.filter(e => e.ev.subjects[sIdx].valid > 0);
           if (withValid.length > 0) {
             hasValid = true;
@@ -4154,15 +4313,15 @@
         emptyEl.classList.remove('hidden');
       } else {
         emptyEl.classList.add('hidden');
-        evaluated.forEach(({ raw, ev }) => {
+        evaluated.forEach(({ raw, active }) => {
           const tr = document.createElement('tr');
-          const subTags = ev.subjects
+          const subTags = active.subjects
             .filter(s => s.valid > 0)
-            .map(s => `<span class="badge badge-slate" style="margin:2px;">${escapeHTML(s.name)}: ${s.hits}/${s.valid}</span>`)
+            .map(s => `<span class="badge badge-slate" style="margin:2px;">${escapeHTML(s.name)}: ${s.hits}/${s.valid} (${s.pct}%)</span>`)
             .join('');
 
-          const gradeBadgeHTML = ev.validCount > 0
-            ? `<span class="badge ${ev.pct >= 70 ? 'badge-green' : ev.pct >= 40 ? 'badge-amber' : 'badge-red'}">Nota ${ev.grade.toFixed(1)} • ${ev.hits}/${ev.validCount} (${ev.pct}%)</span>`
+          const gradeBadgeHTML = active.validCount > 0
+            ? `<span class="badge ${active.pct >= 70 ? 'badge-green' : active.pct >= 40 ? 'badge-amber' : 'badge-red'}">Nota ${active.grade.toFixed(1)} • ${active.hits}/${active.validCount} (${active.pct}%)</span>`
             : `<span class="badge badge-slate">Sem gabarito</span>`;
 
           tr.innerHTML = `
@@ -4172,8 +4331,9 @@
             </td>
             <td style="white-space:nowrap;">${gradeBadgeHTML}</td>
             <td>${subTags || '<span style="font-size:12px;color:var(--text-light);">Sem gabarito</span>'}</td>
-            <td class="col-actions" style="text-align:right;white-space:nowrap;">
+            <td style="text-align:right;white-space:nowrap;">
               <button type="button" class="btn btn-xs btn-soft" onclick="viewStudentDetail('${escapeJSAttr(raw.id)}')">Detalhes</button>
+              <button type="button" class="btn btn-xs btn-outline" onclick="openEditStudentResultModal('${escapeJSAttr(raw.id)}')">Editar</button>
               <button type="button" class="btn btn-xs btn-danger-soft" onclick="confirmDeleteStudentResult('${escapeJSAttr(raw.id)}')">Excluir</button>
             </td>
           `;
@@ -4181,11 +4341,11 @@
         });
       }
 
-      // Mapa de Acerto por Questão agrupado por disciplina
+      // Mapa de Acerto por Questão agrupado por disciplina (respeitando filtro)
       const chartWrap = document.getElementById('res-difficulty-chart');
       chartWrap.innerHTML = '';
 
-      tpl.subjects.forEach(sub => {
+      visibleSubjects.forEach(sub => {
         const group = document.createElement('div');
         group.className = 'chart-group';
         group.innerHTML = `
@@ -4233,6 +4393,7 @@
       });
     }
 
+    // ================= DETALHES & EDIÇÃO DE RESULTADO JÁ SALVO =================
     function viewStudentDetail(resId) {
       const exam = getActiveExam();
       const tpl = getActiveTemplate();
@@ -4254,14 +4415,182 @@
         return `<div class="q-pill ${cls}"><div class="q-n">Q${String(idx+1).padStart(2,'0')} (${key === 'ANULADA' ? '*' : (key || '-')})</div><div class="q-a">${disp}</div></div>`;
       }).join('');
 
+      const detailTitle = ev.validCount > 0
+        ? `${raw.student} — Nota ${ev.grade.toFixed(1)} (${ev.hits}/${ev.validCount})`
+        : `${raw.student} — Sem gabarito`;
+
       openModal(
-        `${raw.student} — Nota ${ev.grade.toFixed(1)} (${ev.hits}/${ev.validCount})`,
+        detailTitle,
         `<div class="subject-badges" style="margin-top:0;margin-bottom:12px;">
            ${ev.subjects.map(s => `<span class="sub-pill"><span class="subject-dot" style="background:${s.color};"></span>${escapeHTML(s.name)}: ${s.valid > 0 ? s.hits+'/'+s.valid : '—'}</span>`).join('')}
          </div>
          <div class="review-grid" style="grid-template-columns:repeat(5,1fr);">${gridHTML}</div>`,
-        `<button type="button" class="btn btn-sm btn-primary" onclick="closeModal()">Fechar</button>`
+        `<button type="button" class="btn btn-sm btn-outline" onclick="openEditStudentResultModal('${escapeJSAttr(raw.id)}')">Editar Resultado</button>
+         <button type="button" class="btn btn-sm btn-primary" onclick="closeModal()">Fechar</button>`
       );
+    }
+
+    function openEditStudentResultModal(resId) {
+      const exam = getActiveExam();
+      const tpl = getActiveTemplate();
+      const raw = exam.results.find(r => r.id === resId);
+      if (!raw) return;
+
+      const paddedAnswers = Array.from({ length: tpl.totalQuestions }, (_, i) => raw.answers[i] || 'BRANCO');
+      editResultDraft = {
+        resId: raw.id,
+        answers: paddedAnswers,
+        selectedQ: 1
+      };
+
+      openModal(
+        'Editar Resultado do Estudante',
+        `<div class="stack">
+           <div class="field">
+             <label for="edit-res-student-name">Nome ou Matrícula do Estudante</label>
+             <input type="text" id="edit-res-student-name" class="input" value="${escapeHTML(raw.student)}" placeholder="Ex: Ana Paula Silva — Nº 08">
+           </div>
+           <div id="edit-res-summary"></div>
+           <div id="edit-res-qbar" class="edit-q-bar"></div>
+           <div>
+             <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Toque em qualquer questão para alterar a marcação:</div>
+             <div id="edit-res-grid"></div>
+           </div>
+         </div>`,
+        `<button type="button" class="btn btn-sm btn-outline" onclick="closeModal()">Cancelar</button>
+         <button type="button" class="btn btn-sm btn-success" onclick="saveEditedStudentResult()">Salvar Alterações</button>`
+      );
+
+      renderEditStudentResultBody();
+    }
+
+    function renderEditStudentResultBody() {
+      const exam = getActiveExam();
+      const tpl = getActiveTemplate();
+      const ev = computeEvaluation(editResultDraft.answers, exam.answerKey, tpl);
+
+      // Resumo recalculado ao vivo
+      const summaryEl = document.getElementById('edit-res-summary');
+      if (summaryEl) {
+        const editBadgeHTML = ev.validCount > 0
+          ? `<span class="badge ${ev.pct >= 70 ? 'badge-green' : ev.pct >= 40 ? 'badge-amber' : 'badge-red'}" style="font-size:12px;padding:4px 10px;">Nota ${ev.grade.toFixed(1)} • ${ev.hits}/${ev.validCount} (${ev.pct}%)</span>`
+          : `<span class="badge badge-slate" style="font-size:12px;padding:4px 10px;">Sem gabarito</span>`;
+        summaryEl.innerHTML = `
+          <div class="row-gap" style="margin-bottom:6px;">
+            ${editBadgeHTML}
+          </div>
+          <div class="subject-badges" style="margin-top:0;">
+            ${ev.subjects.map(s => `<span class="sub-pill" style="font-size:11px;padding:3px 8px;"><span class="subject-dot" style="background:${s.color};"></span>${escapeHTML(s.name)}: ${s.valid > 0 ? s.hits + '/' + s.valid : '—'}</span>`).join('')}
+          </div>
+        `;
+      }
+
+      // Barra interativa de edição da questão selecionada
+      const qNum = editResultDraft.selectedQ;
+      const idx = qNum - 1;
+      const curAns = editResultDraft.answers[idx] || 'BRANCO';
+      const offKey = exam.answerKey[idx];
+      const choices = [...tpl.options, 'BRANCO', 'DUPLA'];
+
+      const qBar = document.getElementById('edit-res-qbar');
+      if (qBar) {
+        qBar.innerHTML = `
+          <div class="row-between">
+            <strong style="font-size:13px;color:var(--primary);">Questão ${String(qNum).padStart(2,'0')}</strong>
+            <span style="font-size:12px;color:var(--text-muted);">Gabarito oficial: <strong>${offKey || 'Sem gabarito'}</strong></span>
+          </div>
+          <div class="edit-q-choices">
+            ${choices.map(opt => `
+              <button type="button" class="btn btn-xs ${curAns === opt ? 'btn-primary' : 'btn-outline'}" style="${curAns === opt ? '' : 'background:#fff;'}" onclick="setEditDraftAnswer(${qNum}, '${opt}')">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Grade de questões agrupadas por disciplina
+      const gridWrap = document.getElementById('edit-res-grid');
+      if (gridWrap) {
+        gridWrap.innerHTML = '';
+        tpl.subjects.forEach(sub => {
+          const block = document.createElement('div');
+          block.className = 'review-subject-block';
+          block.innerHTML = `
+            <div class="review-subject-title">
+              <span class="subject-dot" style="background:${sub.color};"></span>
+              ${escapeHTML(sub.name)} (Q${String(sub.start).padStart(2,'0')}–Q${String(sub.end).padStart(2,'0')})
+            </div>
+          `;
+          const grid = document.createElement('div');
+          grid.className = 'review-grid';
+          grid.style.gridTemplateColumns = 'repeat(5, 1fr)';
+
+          for (let q = sub.start; q <= sub.end; q++) {
+            const qIdx = q - 1;
+            const ans = editResultDraft.answers[qIdx] || 'BRANCO';
+            const key = exam.answerKey[qIdx];
+            let cls = 'sem-gabarito';
+            if (key === 'ANULADA') cls = 'anulada';
+            else if (key !== null) {
+              if (ans === key) cls = 'acerto';
+              else if (ans === 'BRANCO') cls = 'branco';
+              else if (ans === 'DUPLA') cls = 'dupla';
+              else cls = 'erro';
+            }
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `q-pill ${cls}${q === editResultDraft.selectedQ ? ' is-editing' : ''}`;
+            const disp = ans === 'BRANCO' ? '—' : ans === 'DUPLA' ? '2x' : ans;
+            btn.innerHTML = `<div class="q-n">Q${String(q).padStart(2,'0')}</div><div class="q-a">${disp}</div>`;
+            btn.onclick = () => selectEditDraftQuestion(q);
+            grid.appendChild(btn);
+          }
+
+          block.appendChild(grid);
+          gridWrap.appendChild(block);
+        });
+      }
+    }
+
+    function selectEditDraftQuestion(qNum) {
+      editResultDraft.selectedQ = qNum;
+      renderEditStudentResultBody();
+    }
+
+    function setEditDraftAnswer(qNum, val) {
+      editResultDraft.answers[qNum - 1] = val;
+      renderEditStudentResultBody();
+    }
+
+    function saveEditedStudentResult() {
+      const exam = getActiveExam();
+      const tpl = getActiveTemplate();
+      const raw = exam.results.find(r => r.id === editResultDraft.resId);
+      if (!raw) return;
+
+      const nameInput = document.getElementById('edit-res-student-name');
+      const newName = nameInput ? nameInput.value.trim() : '';
+      if (!newName) {
+        showToast('Digite o nome ou matrícula do estudante.');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      raw.student = newName;
+      raw.answers = [...editResultDraft.answers];
+      saveAppState();
+      closeModal();
+      renderHeader();
+      renderProvasTab();
+      renderResultsTab();
+
+      const ev = computeEvaluation(raw.answers, exam.answerKey, tpl);
+      const updSummary = ev.validCount > 0
+        ? `Nota ${ev.grade.toFixed(1)} (${ev.hits}/${ev.validCount})`
+        : 'Sem gabarito';
+      showToast(`Resultado de "${raw.student}" atualizado — ${updSummary}!`);
     }
 
     function confirmDeleteStudentResult(resId) {
@@ -4317,9 +4646,23 @@
         return;
       }
 
+      const activeFilter = resultsSubjectFilter;
+      const exportSubjects = activeFilter === 'ALL'
+        ? tpl.subjects
+        : tpl.subjects.filter(s => s.name === activeFilter);
+
+      // Questões pertencentes ao escopo exportado (todas ou apenas da disciplina filtrada)
+      const exportQuestionIndices = [];
+      exportSubjects.forEach(sub => {
+        for (let q = sub.start; q <= sub.end; q++) {
+          exportQuestionIndices.push(q - 1);
+        }
+      });
+
       const optLbl = getOptionsLabel(tpl);
-      const subCols = tpl.subjects.map(s => s.name);
-      const qCols = Array.from({ length: tpl.totalQuestions }, (_, i) => `Q${String(i + 1).padStart(2, '0')}`);
+      const subCols = exportSubjects.map(s => s.name);
+      const qCols = exportQuestionIndices.map(idx => `Q${String(idx + 1).padStart(2, '0')}`);
+      const filterSuffix = activeFilter === 'ALL' ? '' : ` (${activeFilter})`;
 
       const headers = [
         'Prova', 'Turma', 'Modelo', 'Alternativas', 'Estudante', 'Data',
@@ -4330,9 +4673,9 @@
 
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
-      const validTotal = getConfiguredKeyCount(exam);
+      const validTotal = exportQuestionIndices.filter(idx => exam.answerKey[idx] !== null).length;
       const keyRow = [
-        esc(exam.name),
+        esc(exam.name + filterSuffix),
         esc(exam.turma),
         esc(tpl.name),
         esc(optLbl),
@@ -4342,46 +4685,42 @@
         validTotal,
         validTotal > 0 ? '10,00' : '0,00',
         validTotal > 0 ? '100,0%' : '0,0%',
-        ...tpl.subjects.map(s => {
+        ...exportSubjects.map(s => {
           let c = 0;
           for (let q = s.start; q <= s.end; q++) if (exam.answerKey[q - 1] !== null) c++;
           return c;
         }),
-        ...exam.answerKey.map(k => k || '-')
+        ...exportQuestionIndices.map(idx => exam.answerKey[idx] || '-')
       ];
 
-      const evaluated = getSortedEvaluatedResults(exam, tpl);
-      const rows = evaluated.map(({ raw: r, ev }) => {
-        const pctStr = ev.validCount > 0
-          ? ((ev.hits / ev.validCount) * 100).toFixed(1).replace('.', ',') + '%'
+      const evaluated = getSortedEvaluatedResults(exam, tpl, activeFilter);
+      const rows = evaluated.map(({ raw: r, active }) => {
+        const pctStr = active.validCount > 0
+          ? ((active.hits / active.validCount) * 100).toFixed(1).replace('.', ',') + '%'
           : '0,0%';
         return [
-          esc(exam.name),
+          esc(exam.name + filterSuffix),
           esc(exam.turma),
           esc(tpl.name),
           esc(optLbl),
           esc(r.student),
           esc(r.date),
-          ev.hits,
-          ev.validCount,
-          ev.grade.toFixed(2).replace('.', ','),
+          active.hits,
+          active.validCount,
+          active.grade.toFixed(2).replace('.', ','),
           pctStr,
-          ...ev.subjects.map(s => s.hits),
-          ...Array.from({ length: tpl.totalQuestions }, (_, idx) => r.answers[idx] || 'BRANCO')
+          ...active.subjects.map(s => s.hits),
+          ...exportQuestionIndices.map(idx => r.answers[idx] || 'BRANCO')
         ];
       });
 
       const csv = '\uFEFF' + [headers.map(esc), keyRow, ...rows].map(row => row.join(';')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
       const safe = (exam.name || 'resultados_omr').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      a.download = `${safe}_${tpl.id}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const safeSub = activeFilter === 'ALL'
+        ? ''
+        : '_' + activeFilter.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+
+      downloadTextFile(`${safe}_${tpl.id}${safeSub}.csv`, csv, 'text/csv;charset=utf-8;');
       showToast('Arquivo CSV exportado pronto para o Excel!');
     }
   </script>
