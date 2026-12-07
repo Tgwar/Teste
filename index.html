@@ -1416,7 +1416,7 @@
                   <input type="range" id="sl-colStartX" min="0.06" max="0.22" step="0.002" oninput="onCalibrationInput('colStartX')">
                 </div>
                 <div class="slider-item">
-                  <label><span id="lbl-colEndX-title">Fim X (Coluna D)</span><strong id="val-colEndX">59.5%</strong></label>
+                  <label><span id="lbl-colEndX-title">Fim X (Coluna D)</span><strong id="val-colEndX">62.5%</strong></label>
                   <input type="range" id="sl-colEndX" min="0.48" max="0.82" step="0.002" oninput="onCalibrationInput('colEndX')">
                 </div>
                 <div class="slider-item">
@@ -1690,8 +1690,8 @@
         geometry: {
           headerRatio: 0.095,
           colStartX: 0.125,
-          colEndX: 0.595,
-          profRefX: 0.798,
+          colEndX: 0.625,
+          profRefX: 0.81,
           bubbleRadiusRatio: 0.34,
           sensitivity: 18
         }
@@ -1736,8 +1736,8 @@
         geometry: {
           headerRatio: 0.065,
           colStartX: 0.125,
-          colEndX: 0.595,
-          profRefX: 0.798,
+          colEndX: 0.625,
+          profRefX: 0.81,
           bubbleRadiusRatio: 0.34,
           sensitivity: 18
         }
@@ -1785,8 +1785,8 @@
         geometry: {
           headerRatio: 0.065,
           colStartX: 0.125,
-          colEndX: 0.595,
-          profRefX: 0.798,
+          colEndX: 0.625,
+          profRefX: 0.81,
           bubbleRadiusRatio: 0.34,
           sensitivity: 18
         }
@@ -1837,8 +1837,8 @@
         geometry: {
           headerRatio: 0.065,
           colStartX: 0.125,
-          colEndX: 0.595,
-          profRefX: 0.798,
+          colEndX: 0.625,
+          profRefX: 0.81,
           bubbleRadiusRatio: 0.34,
           sensitivity: 18
         }
@@ -3544,6 +3544,7 @@
     }
 
     // Detecta automaticamente as divisórias verticais reais (Nº | A e Estudante | Professor)
+    // Usa o cabeçalho + coluna vazia "Professor" à direita e mediana, imune a bolinhas pintadas em D/E
     function autoAlignTableColumns(srcData, srcW, srcH, h, tpl, baseCal) {
       const lumAt = (u, v) => {
         const pt = projectUnit(h, u, v);
@@ -3554,44 +3555,82 @@
         return 0.299 * srcData[idx] + 0.587 * srcData[idx + 1] + 0.114 * srcData[idx + 2];
       };
 
-      const findVerticalLine = (uMin, uMax, vMin, vMax, stepU) => {
-        let bestU = null;
-        let bestScore = -Infinity;
-        const samplesV = 44;
-        const du = 0.014;
+      // Tolerância horizontal de ±0.2% para lidar com leve curvatura do papel sem perder linha fina
+      const lineLum = (u, v) => Math.min(lumAt(u - 0.002, v), lumAt(u, v), lumAt(u + 0.002, v));
 
-        for (let u = uMin; u <= uMax; u += stepU) {
-          let score = 0;
-          for (let s = 0; s < samplesV; s++) {
-            const v = vMin + (s / (samplesV - 1)) * (vMax - vMin);
-            const center = lumAt(u, v);
-            const sides = (lumAt(u - du, v) + lumAt(u + du, v)) * 0.5;
-            score += (sides - center);
-          }
-          score /= samplesV;
-          if (score > bestScore) {
-            bestScore = score;
-            bestU = u;
-          }
-        }
-        return bestScore > 14 ? bestU : null;
+      const medianOf = arr => {
+        if (!arr.length) return 0;
+        const sorted = arr.slice().sort((a, b) => a - b);
+        const mid = sorted.length >> 1;
+        return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
       };
 
       const isFive = tpl.options.length === 5;
-      // Divisória Estudante | Professor cruza 100% da altura da tabela (inclusive o cabeçalho)
-      const endMin = isFive ? 0.58 : 0.48;
-      const endMax = isFive ? 0.78 : 0.68;
-      const detectedEnd = findVerticalLine(endMin, endMax, 0.02, 0.98, 0.0025);
+      const hdr = baseCal.headerRatio;
+      const du = 0.016;
 
-      // Divisória Número | Coluna A começa logo abaixo do cabeçalho
-      const detectedStart = findVerticalLine(0.08, 0.20, baseCal.headerRatio + 0.02, 0.98, 0.0025);
+      // 1. Divisória Estudante | Professor:
+      //    Faixa segura que exclui completamente D|E (~0.58 no EM) e C|D (~0.47 no EF)
+      //    Exige linha no cabeçalho e compara o corpo contra o lado direito (Professor, sempre vazio)
+      const endMin = isFive ? 0.64 : 0.54;
+      const endMax = isFive ? 0.78 : 0.69;
+      let detectedEnd = null;
+      let bestEndScore = -Infinity;
+
+      for (let u = endMin; u <= endMax + 1e-9; u += 0.002) {
+        const hdrScores = [];
+        for (let s = 0; s < 7; s++) {
+          const v = hdr * (0.18 + 0.64 * (s / 6));
+          const c = lineLum(u, v);
+          const lSide = lumAt(u - du, v);
+          const rSide = lumAt(u + du, v);
+          hdrScores.push(Math.min(lSide, rSide) - c);
+        }
+        const hdrScore = medianOf(hdrScores);
+
+        const bodyScores = [];
+        for (let s = 0; s < 36; s++) {
+          const v = hdr + 0.02 + (s / 35) * (0.96 - hdr);
+          const c = lineLum(u, v);
+          const rSide = (lumAt(u + du, v) + lumAt(u + du * 1.8, v)) * 0.5;
+          bodyScores.push(rSide - c);
+        }
+        const bodyScore = medianOf(bodyScores);
+
+        const total = hdrScore * 0.6 + bodyScore * 0.4;
+        const valid = (hdrScore > 8 && bodyScore > 5) || (bodyScore > 14 && hdrScore > 2);
+        if (valid && total > bestEndScore) {
+          bestEndScore = total;
+          detectedEnd = u;
+        }
+      }
+
+      // 2. Divisória Número | Coluna A:
+      //    Faixa segura [0.085, 0.165] que exclui completamente A|B (~0.23)
+      let detectedStart = null;
+      let bestStartScore = -Infinity;
+
+      for (let u = 0.085; u <= 0.165 + 1e-9; u += 0.002) {
+        const scores = [];
+        for (let s = 0; s < 36; s++) {
+          const v = hdr + 0.02 + (s / 35) * (0.96 - hdr);
+          const c = lineLum(u, v);
+          const sides = (lumAt(u - du, v) + lumAt(u + du, v)) * 0.5;
+          scores.push(sides - c);
+        }
+        const sc = medianOf(scores);
+        if (sc > 10 && sc > bestStartScore) {
+          bestStartScore = sc;
+          detectedStart = u;
+        }
+      }
 
       let colStartX = detectedStart !== null ? detectedStart : baseCal.colStartX;
       let colEndX = detectedEnd !== null ? detectedEnd : baseCal.colEndX;
 
       const span = colEndX - colStartX;
-      const minSpan = isFive ? 0.42 : 0.34;
-      const maxSpan = isFive ? 0.72 : 0.64;
+      const minSpan = isFive ? 0.50 : 0.40;
+      const maxSpan = isFive ? 0.68 : 0.58;
       if (span < minSpan || span > maxSpan) {
         colStartX = baseCal.colStartX;
         colEndX = baseCal.colEndX;
