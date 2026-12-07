@@ -3461,9 +3461,28 @@
           const aspect = bw / (bh || 1);
           const notWholePage = bw < targetW * 0.96 && bh < targetH * 0.96;
 
-          if (notWholePage && boxArea > imgArea * 0.05 && boxArea < imgArea * 0.78 && aspect > 0.22 && aspect < 1.25 && count > 180) {
+          // --- Filtros anti-margem/sombra/capa ---
+          // 1) Não pode encostar nas bordas da imagem (capa azul, sombra, borda da mesa)
+          const edgePad = Math.max(3, Math.round(Math.min(targetW, targetH) * 0.008));
+          const touchesEdge = minX <= edgePad || minY <= edgePad || maxX >= targetW - 1 - edgePad || maxY >= targetH - 1 - edgePad;
+          // 2) Densidade de tinta: a tabela tem grade + bolinhas (denso); a moldura da folha é só uma linha fina (esparsa)
+          const density = count / (boxArea || 1);
+          // 3) Retangularidade: os 4 cantos extremos devem estar perto dos cantos da caixa (descarta triângulos/formas tortas)
+          const tolX = bw * 0.22, tolY = bh * 0.22;
+          const cornersOk =
+            (tl.x - minX) < tolX && (tl.y - minY) < tolY &&
+            (maxX - tr.x) < tolX && (tr.y - minY) < tolY &&
+            (maxX - br.x) < tolX && (maxY - br.y) < tolY &&
+            (bl.x - minX) < tolX && (maxY - bl.y) < tolY;
+          const qArea = Math.abs(
+            (tl.x * tr.y - tr.x * tl.y) + (tr.x * br.y - br.x * tr.y) +
+            (br.x * bl.y - bl.x * br.y) + (bl.x * tl.y - tl.x * bl.y)) / 2;
+          const rectness = qArea / (boxArea || 1);
+
+          if (notWholePage && !touchesEdge && cornersOk && rectness > 0.7 && density > 0.045 &&
+              boxArea > imgArea * 0.015 && boxArea < imgArea * 0.78 && aspect > 0.22 && aspect < 1.25 && count > 120) {
             candidates.push({
-              bw, bh, boxArea,
+              bw, bh, boxArea, density,
               centerX: (minX + maxX) / 2,
               quad: [
                 { x: tl.x / scale, y: tl.y / scale },
@@ -3476,7 +3495,8 @@
         }
       }
 
-      candidates.sort((a, b) => b.boxArea - a.boxArea);
+      // Prioriza o que parece tabela (denso) e depois o maior
+      candidates.sort((a, b) => (b.boxArea * Math.min(1, b.density / 0.12)) - (a.boxArea * Math.min(1, a.density / 0.12)));
 
       if (tpl.tables === 1) {
         if (candidates.length >= 1) {
