@@ -3534,8 +3534,131 @@
         }
       }
 
+      // Plano B (fotos distantes/borradas): as linhas da grade quebram e não formam um único objeto.
+      // Localiza as tabelas pelo perfil de tinta por coluna e por linha.
+      const projQuads = detectTablesByInkProfile(gray, integral, targetW, targetH, tpl.tables);
+      if (projQuads) {
+        quads = projQuads.map(r => ([
+          { x: r.x0 / scale, y: r.y0 / scale },
+          { x: r.x1 / scale, y: r.y0 / scale },
+          { x: r.x1 / scale, y: r.y1 / scale },
+          { x: r.x0 / scale, y: r.y1 / scale }
+        ]));
+        processOMR();
+        document.getElementById('detect-hint').textContent = 'Tabelas localizadas pela varredura de tinta (foto distante). Confira os cantos e ajuste se precisar.';
+        return;
+      }
+
       resetDefaultQuads();
       document.getElementById('detect-hint').textContent = 'Detecção automática incerta — encaixe manualmente os cantos coloridos nas quinas pretas.';
+    }
+
+    // Detecção por projeção de tinta: robusta a fotos distantes, sombras e linhas finas/quebradas
+    function detectTablesByInkProfile(gray, integral, W, H, tables) {
+      // Binarização mais sensível (limiar -8) para não perder linhas finas
+      const b = new Uint8Array(W * H);
+      const half = Math.max(7, Math.round(Math.min(W, H) * 0.022));
+      for (let y = 0; y < H; y++) {
+        const y1 = Math.max(0, y - half), y2 = Math.min(H - 1, y + half);
+        for (let x = 0; x < W; x++) {
+          const x1 = Math.max(0, x - half), x2 = Math.min(W - 1, x + half);
+          const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+          const sum = integral[(y2 + 1) * (W + 1) + (x2 + 1)] - integral[y1 * (W + 1) + (x2 + 1)]
+                    - integral[(y2 + 1) * (W + 1) + x1] + integral[y1 * (W + 1) + x1];
+          if (gray[y * W + x] < (sum / area) - 8) b[y * W + x] = 1;
+        }
+      }
+
+      const smooth = (arr, k) => {
+        const out = new Float32Array(arr.length);
+        const r = k >> 1;
+        for (let i = 0; i < arr.length; i++) {
+          let s = 0, c = 0;
+          for (let j = i - r; j <= i + r; j++) { const jj = Math.min(arr.length - 1, Math.max(0, j)); s += arr[jj]; c++; }
+          out[i] = s / c;
+        }
+        return out;
+      };
+      // Trechos contíguos acima do limiar, juntando buracos de até "gap"
+      const getRuns = (arr, thr, gap) => {
+        const res = [];
+        let s = -1, last = -1;
+        for (let i = 0; i < arr.length; i++) {
+          if (arr[i] > thr) {
+            if (s < 0) s = i;
+            else if (i - last > gap + 1) { res.push([s, last]); s = i; }
+            last = i;
+          }
+        }
+        if (s >= 0) res.push([s, last]);
+        return res;
+      };
+      const median = (arr, a, c) => {
+        const t = Array.from(arr.slice(a, c + 1)).sort((p, q) => p - q);
+        return t.length ? t[t.length >> 1] : 0;
+      };
+
+      // Perfil de tinta por coluna (ignora 10% do topo e 5% da base)
+      const yA = Math.floor(H * 0.10), yB = Math.floor(H * 0.95);
+      const colRaw = new Float32Array(W);
+      for (let x = 0; x < W; x++) {
+        let c = 0;
+        for (let y = yA; y < yB; y++) c += b[y * W + x];
+        colRaw[x] = c / (yB - yA);
+      }
+      const cs = smooth(colRaw, 5);
+      let mx = 0;
+      for (let i = 0; i < W; i++) if (cs[i] > mx) mx = cs[i];
+      if (mx < 0.05) return null;
+
+      const runsX = getRuns(cs, mx * 0.2, 24)
+        .filter(r => r[1] - r[0] >= W * 0.12)
+        .sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
+      if (!runsX.length) return null;
+
+      let parts;
+      if (tables === 1) {
+        parts = [runsX[0]];
+      } else if (runsX.length >= 2) {
+        parts = runsX.slice(0, 2).sort((p, q) => p[0] - q[0]);
+      } else {
+        // Duas tabelas coladas num só trecho: divide no vale central
+        const [L, R] = runsX[0];
+        const lo = Math.floor(L + (R - L) * 0.38), hi = Math.floor(L + (R - L) * 0.62);
+        let v = lo;
+        for (let i = lo; i <= hi; i++) if (cs[i] < cs[v]) v = i;
+        parts = [[L, v], [v, R]];
+      }
+
+      const out = [];
+      for (const [a, c] of parts) {
+        // Ajusta as bordas para as linhas externas fortes (ignora coluna Professor vazia e colchetes)
+        const thr = median(cs, a, c) * 0.6;
+        let x0 = -1, x1 = -1;
+        for (let x = a; x <= c; x++) if (cs[x] >= thr) { x0 = x; break; }
+        for (let x = c; x >= a; x--) if (cs[x] >= thr) { x1 = x; break; }
+        if (x0 < 0 || x1 - x0 < W * 0.08) return null;
+
+        // Extensão vertical dentro da faixa da tabela
+        const rowRaw = new Float32Array(H);
+        for (let y = 0; y < H; y++) {
+          let s = 0;
+          for (let x = x0; x <= x1; x++) s += b[y * W + x];
+          rowRaw[y] = s / (x1 - x0 + 1);
+        }
+        const rs = smooth(rowRaw, 5);
+        let rmax = 0;
+        for (let i = 0; i < H; i++) if (rs[i] > rmax) rmax = rs[i];
+        const runsY = getRuns(rs, rmax * 0.25, 8).sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
+        if (!runsY.length) return null;
+        out.push({ x0, x1, y0: runsY[0][0], y1: runsY[0][1] });
+      }
+
+      if (tables === 2) {
+        const w = out.map(o => o.x1 - o.x0), h = out.map(o => o.y1 - o.y0);
+        if (Math.min(...w) / Math.max(...w) < 0.6 || Math.min(...h) / Math.max(...h) < 0.8) return null;
+      }
+      return out;
     }
 
     // Resolve matriz de homografia 3x3 ([0..1]x[0..1] -> quad) via Eliminação de Gauss
